@@ -88,17 +88,14 @@ for laser in laserSprites:
 
 yBoundaryShip = 85 * height / 900
 environmentObjectsPerBiome = {('desert', -1): [['desertCaveSmallAmethyst', 5], ['desertCaveLargeAmethyst', 2]]}
-randomDamagingTrapsPerBiome = {('desert', -1): ['damagingTrap("desertCaveTentacle1.png", 30, coord[0], coord[1], '
-                                                'animation=[f"desertCaveTentacle{i}.png" for i in range(1, 5) for j '
-                                                'in range(30)])']}
+randomDamagingTrapsPerBiome = {('desert', -1): ['desertCaveLumisTentacle']}
 plainSpritesPerBiome = {('desert', -1): ['desertCaveLumisFern.png',
                                          'desertCaveFloweryFern.png', 'desertCaveVine.png', 'desertCaveOrb.png'],
                         ('desertCaveForest', -1): ['desertCaveLumisFern.png']}
 notRespawningEnvironmentObjectsPerBiome = {('desert', -1): ['desertCaveLumisTree'],
                                            ('desertCaveForest', -1): ['desertCaveLumisTree']}
 
-# TODO After uploading code to Github, make recipes an attribute of the player and give the player a deepcopy of one
-# TODO of the values upon crafting. I shouldn't use exec and eval too much.
+# TODO Eventually remove the recipes variable. It is no longer used.
 recipes = {tuple(sorted(['moth dust'] * 5 + ['lumis'] * 50)):
                ('item("lumisFlamethrower", "basicSpreadInInventory.png", "The lumis flamethrower fires projectiles.", '
                 'stackSize=1)'),

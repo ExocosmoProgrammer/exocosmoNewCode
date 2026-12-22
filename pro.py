@@ -187,6 +187,22 @@ class player:
                     sprite, j * boxWidth * 2 + width * 1 / 30 + boxWidth / 2,
                                         i * 3 * boxHeight + height * 7 / 30 + boxHeight / 2))
 
+        self.recipes = {tuple(['lumis'] * 50 + ['moth dust'] * 5):
+                            item("lumisFlamethrower", "basicSpreadInInventory.png",
+                                 description="The lumis flamethrower fires projectiles.", stackSize=1),
+                        tuple(['lumis'] * 5 + ['lumiswood'] * 10 + ['moth dust'] * 3):
+                            item('Lumiswood Pendant', 'boneInInventory.png',
+                                 description='Healing gives you temporary bonuses but less hp.', stackSize=1),
+                        tuple(['lumis'] * 20 + ['lumiswood'] * 10 + ['largeSkullFly']):
+                            item('Lumiswood Helmet', 'boneInInventory.png', description='Is a helmet.',
+                                 stackSize=1),
+                        tuple(['lumis'] * 40 + ['lumiswood'] * 25):
+                            item('Lumiswood Chestplate', 'boneInInventory.png',
+                                 description='Is a chestplate.', stackSize=1),
+                        tuple(['lumis'] * 30 + ['lumiswood'] * 25 + ['moth dust'] * 10):
+                            item('Lumiswood Leggings', 'boneInInventory.png', description='Is leggings.',
+                                 stackSize=1)}
+
         for stat in list(extra.keys()):
             exec(f'self.{stat} = extra[stat]')
 
@@ -349,55 +365,12 @@ class player:
 
             if self.inventory[28].name == 'Lumiswood Chestplate':
                 self.temporaryHpBonuses.append({'hp': 10, 'duration': 2520})
-                explosionAnimation = [f'explosion{i}.png' for i in range(1, 8) for j in range(36)]
-                oldBullets = self.bullets.copy()
                 self.fireInRandomSpread(0, 'desertCaveFlyMinibossLargeProjectile1.png', 1.25,
                                         42,360,
                                         timeBeforeStop=random.randint(150, 225), piercing=200000,
                                         damageSpacing=float('inf'), elementalDamages={'lumis': 0.5},
-                                        bulletCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                               'bullet.elementalDamages={\'fire\': 2}; '
-                                                               'bullet.sprite = \'explosion1.png\'; '
-                                                               'bullet.rotation = 0; '
-                                                               'bullet.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                               'bullet.damageSpacing = float(\'inf\');'
-                                                               f"bullet.animation = {explosionAnimation[:]};"
-                                                               f'bullet.linger = 240; bullet.foeContactEffect = "pass";'
-                                                               f'bullet.damagingTrapCollisionEffect='
-                                                               f'(\'False\', \'pass\');'
-                                                               f'bullet.animated = True'),
-                                        foeContactEffect='if "fire" in foe.elementalDamages.keys(): '
-                                                         'projectile.elementalDamages={\'fire\': 2}; '
-                                                         'projectile.sprite = \'explosion1.png\'; '
-                                                         'projectile.rotation = 0; '
-                                                         'projectile.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                         'projectile.damageSpacing = float(\'inf\');'
-                                                         f"projectile.animation = {explosionAnimation[:]};"
-                                                         f'projectile.linger = 240; projectile.foeContactEffect = '
-                                                         f'"pass";'
-                                                         f'projectile.damagingTrapCollisionEffect=(\'False\', '
-                                                         f'\'pass\');'
-                                                         f'bullet.animated = True',
-                                        damagingTrapCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                                     'bullet.elementalDamages={\'fire\': 2}; '
-                                                                     'bullet.sprite = \'explosion1.png\'; '
-                                                                     'bullet.rotation = 0; '
-                                                                     'bullet.bulletCollisionEffect = '
-                                                                     '(\'False\', \'pass\'); '
-                                                                     'bullet.damageSpacing = float(\'inf\');'
-                                                                     f"bullet.animation = {explosionAnimation[:]};"
-                                                                     f'bullet.linger = 240; bullet.foeContactEffect = '
-                                                                     f'"pass";'
-                                                                     f'bullet.damagingTrapCollisionEffect=(\'False\', '
-                                                                     f'\'pass\');'
-                                                                     f'bullet.animated = True;'),
+                                        explodesOnFireContact=True, explosionDamageOnFireContact=2,
                                         collisionCheckSpacing=4)
-
-                # Give the new projectiles random frames where they check collision.
-                newBullets = [i for i in self.bullets if i not in oldBullets]
-
-                for i in newBullets:
-                    i.collisionCheckRemainder = random.randint(0, 3)
 
             if self.inventory[29].name == 'Lumiswood Leggings':
                 self.buffDurationFromLumiswoodLeggings = 2520
@@ -562,32 +535,8 @@ class player:
                                     45,
                                     animation=[f'desertCaveMothProjectile{i}.png' for i in [1, 2] for j in range(15)],
                                     timeBeforeStop=300, piercing=200000, damageSpacing=320,
-                                    elementalDamages={'lumis': 0.15},
-                                    bulletCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                          'bullet.elementalDamages={\'fire\': 2}; '
-                                                          'bullet.sprite = \'explosion1.png\'; bullet.rotation = 0; '
-                                                          'bullet.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                          'bullet.damageSpacing = float(\'inf\');'
-                                                          f"bullet.animation = {explosionAnimation};"
-                                                          f'bullet.linger = 240; bullet.foeContactEffect = "pass";'
-                                                          f'bullet.damagingTrapCollisionEffect=(\'False\', \'pass\')'),
-                                    foeContactEffect='if "fire" in foe.elementalDamages.keys(): '
-                                                     'projectile.elementalDamages={\'fire\': 2}; '
-                                                     'projectile.sprite = \'explosion1.png\'; projectile.rotation = 0; '
-                                                     'projectile.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                     'projectile.damageSpacing = float(\'inf\');'
-                                                     f"projectile.animation = {explosionAnimation};"
-                                                     f'projectile.linger = 240; projectile.foeContactEffect = "pass";'
-                                                     f'projectile.damagingTrapCollisionEffect=(\'False\', \'pass\')',
-                                    damagingTrapCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                          'bullet.elementalDamages={\'fire\': 2}; '
-                                                          'bullet.sprite = \'explosion1.png\'; bullet.rotation = 0; '
-                                                          'bullet.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                          'bullet.damageSpacing = float(\'inf\');'
-                                                          f"bullet.animation = {explosionAnimation};"
-                                                          f'bullet.linger = 240; bullet.foeContactEffect = "pass";'
-                                                          f'bullet.damagingTrapCollisionEffect=(\'False\', \'pass\')'),
-                                    collisionCheckSpacing=4, collisionCheckRemainder=i)
+                                    elementalDamages={'lumis': 0.15}, explodesOnFireContact=True,
+                                    explosionDamageOnFireContact=2, collisionCheckSpacing=4)
         self.fireCooldown = 38
         self.activeItem.altCooldown = 3000
 
@@ -1095,7 +1044,7 @@ class player:
             itemNames += [i.name] * i.qty
 
         try:
-            itemGained = eval(recipes[tuple(sorted(itemNames))])
+            itemGained = copy.deepcopy(self.recipes[tuple(sorted(itemNames))])
             self.gainItem(itemGained)
 
             for thing in items:
@@ -1459,44 +1408,11 @@ class player:
         # behind lumis. The lumis can be exploded.
         if self.timeSinceDashing <= 80 and self.buffDurationFromLumiswoodLeggings >= 0 and \
                 self.lumisCooldownFromLumiswoodLeggings <= 0:
-            explosionAnimation = [f'explosion{i}.png' for i in range(1, 8) for j in range(35)]
             self.bullets.append(bullet(0, 0, 0, 'desertCaveMothProjectile1.png', self.x, self.y,
                                        animation=[f'desertCaveMothProjectile{i}.png' for i in [1, 2] \
                                                   for j in range(80)], linger=756, elementalDamages={'lumis': 0.1},
-                                       bulletCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                              'bullet.elementalDamages={\'fire\': 2}; '
-                                                              'bullet.sprite = \'explosion1.png\'; '
-                                                              'bullet.rotation = 0; '
-                                                              'bullet.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                              'bullet.damageSpacing = float(\'inf\');'
-                                                              f"bullet.animation = {explosionAnimation};"
-                                                              f'bullet.linger = 240; bullet.foeContactEffect = "pass";'
-                                                              f'bullet.damagingTrapCollisionEffect='
-                                                              f'(\'False\', \'pass\')'),
-                                       foeContactEffect='if "fire" in foe.elementalDamages.keys(): '
-                                                        'projectile.elementalDamages={\'fire\': 2}; '
-                                                        'projectile.sprite = \'explosion1.png\'; '
-                                                        'projectile.rotation = 0; '
-                                                        'projectile.bulletCollisionEffect = (\'False\', \'pass\'); '
-                                                        'projectile.damageSpacing = float(\'inf\');'
-                                                        f"projectile.animation = {explosionAnimation};"
-                                                        f'projectile.linger = 240; '
-                                                        f'projectile.foeContactEffect = "pass";'
-                                                        f'projectile.damagingTrapCollisionEffect=(\'False\', \'pass\')',
-                                       damagingTrapCollisionEffect=('\'fire\' in other.elementalDamages.keys()',
-                                                                    'bullet.elementalDamages={\'fire\': 2}; '
-                                                                    'bullet.sprite = \'explosion1.png\'; '
-                                                                    'bullet.rotation = 0; '
-                                                                    'bullet.bulletCollisionEffect = (\'False\', '
-                                                                    '\'pass\'); '
-                                                                    'bullet.damageSpacing = float(\'inf\');'
-                                                                    f"bullet.animation = {explosionAnimation};"
-                                                                    f'bullet.linger = 240; bullet.foeContactEffect = '
-                                                                    f'"pass";'
-                                                                    f'bullet.damagingTrapCollisionEffect=(\'False\', '
-                                                                    f'\'pass\')'),
-                                       collisionCheckSpacing=2, collisionCheckRemainder=random.randint(0, 1),
-                                       piercing=float('inf'), damageSpacing=320))
+                                       explodesOnFireContact=True, explosionDamageOnFireContact=2,
+                                       collisionCheckSpacing=2, piercing=float('inf'), damageSpacing=320))
             self.lumisCooldownFromLumiswoodLeggings = 5
 
         # Alert the scary if the player attacked.

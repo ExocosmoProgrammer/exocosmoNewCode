@@ -1,4 +1,4 @@
-from definitions import lesser, greater
+from definitions import lesser, greater, pointDistance
 
 
 class line:
@@ -17,4 +17,6 @@ class line:
 
     def YAtX(self, x):
         """return self.slope * x + self.constant"""
-        return self.slope * x + self.constant
+
+        # Self.constant should be an x coordinate if self.slope is None. I think so.
+        return self.constant if self.slope is None else self.slope * x + self.constant

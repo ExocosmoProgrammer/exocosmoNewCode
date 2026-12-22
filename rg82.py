@@ -46,9 +46,8 @@ shipClearedIntermission = intermissionScreen('You destroyed your ship\'s malfunc
                                              'longer functions as an adequate means of transportation.',
                                              'shipBackgroundWithDoor.bmp','intermission1.mp3')
 
+
 # Do other stuff.
-
-
 def play(song, saveSong=True, volume=0.15):
     """Play song."""
     global positionInSong
@@ -103,12 +102,19 @@ while file is None:
                 assert False
 
     elif menu == 'saveSelection':
-        for i in range(1, 4):
-            exec(f'save{i}Button.drawingMethod()')
+        save1Button.drawingMethod()
+        save2Button.drawingMethod()
+        save3Button.drawingMethod()
 
         if pygame.event.get(pygame.MOUSEBUTTONDOWN, pump=False):
-            for i in range(1, 4):
-                exec(f"if checkMouseCollision(save{i}Button.hitbox): file = {i}")
+            if checkMouseCollision(save1Button.hitbox):
+                file = 1
+
+            if checkMouseCollision(save2Button.hitbox):
+                file = 2
+
+            if checkMouseCollision(save3Button.hitbox):
+                file = 3
 
     pygame.event.pump()
     pygame.display.flip()
@@ -183,9 +189,11 @@ def save():
 def handleSpecialAreas():
     """Executes effects for special areas where the player is."""
 
-    for i in proRoom().specialRects.keys():
+    for i in proRoom().specialRects:
         if pro.hitbox.checkCollision(i):
-            exec(proRoom().specialRects[i])
+            # Now, the values in specialRects are functions. I need an argument to access the player since
+            # the world class is defined before the player class.
+            proRoom().specialRects[i](pro)
 
 
 def drawGame():
@@ -580,9 +588,43 @@ def checkCollisionsToEnvironmentObjects():
                                                                                   projectile.x, projectile.y))
 
 
+def checkExplosiveBulletCollisionsWithFire():
+    """I am trying to avoid exec and eval here. This function handles collision with explosive projectiles and fire."""
+
+    allBullets = enemyBullets + pro.bullets + proRoom().enemyBullets
+
+    # Of course, not every bullet that explodes on contact with fire checks collision here every frame.
+    combustibleBullets = [i for i in allBullets if i.explodesOnFireContact \
+                          and frame % i.collisionCheckSpacing == i.collisionCheckRemainder]
+    foesTrapsAndBullets = proRoom().foes + allBullets + proRoom().damagingTraps
+    fieryThings = [i for i in foesTrapsAndBullets if 'fire' in i.elementalDamages]
+    explosionAnimation = [f'explosion{i}.png' for i in range(1, 8) for j in range(36)]
+
+    # Make bullets explode from touching fire as needed.
+    for bullet in combustibleBullets:
+        # This will be true iff bullet collides with something that has fire damage.
+        explodes = bool([other for other in fieryThings if bullet.hitbox.checkCollision(other.hitbox)])
+
+        # If explodes, then make bullet explode.
+        if explodes:
+            bullet.damage = 0
+            bullet.elementalDamages = {'fire': bullet.explosionDamageOnFireContact}
+            bullet.explodesOnFireContact = False
+            bullet.sprite = 'explosion1.png'
+            bullet.rotation = 0
+            bullet.damageSpacing = float('inf')
+            bullet.animation = explosionAnimation.copy()
+            bullet.linger = 240
+            bullet.animated = True
+            bullet.piercing = float('inf')
+
+
 def checkUnusualCollisions():
     """Check collisions that are not checked by any other function. This can be necessary if projectiles check
-    collision with unusual targets, for example, when foes fire at each other."""
+    collision with unusual targets, for example, when foes fire at each other. This is also where flammable projectiles
+    check collision with fire."""
+
+    checkExplosiveBulletCollisionsWithFire()
 
     for bullet in enemyBullets + pro.bullets + proRoom().enemyBullets:
         if frame % bullet.collisionCheckSpacing == bullet.collisionCheckRemainder:
@@ -603,7 +645,9 @@ def checkUnusualCollisions():
 
             # Execute projectiles' effects for collision with traps. This lets the alt lumis flamethrower
             # attack catch fire upon hitting a fire trap.
-            if bullet.damagingTrapCollisionEffect[0] != 'False':
+            # TODO Try removing this following block now. Its role should be carried out by
+            # TODO checkExplosiveBulletCollisionsWithFire
+            if bullet.damagingTrapCollisionEffect[0] != 'False' and False:
                 for other in proRoom().damagingTraps:
                     if eval(bullet.damagingTrapCollisionEffect[0]) and bullet.hitbox.checkCollision(other.hitbox):
                         exec(bullet.damagingTrapCollisionEffect[1])
@@ -670,7 +714,7 @@ def removeFoes():
                     if not playSpecialSong:
                         play(proRoom().combatSong if proRoom().foes else proRoom().calmSong)
 
-                exec(enemy.deathEffect)
+                enemy.deathEffect(enemy, pro, displayVars, enemyBullets, rooms)
 
                 if not currentRoom.foes:
                     roomClearingProcedure()
@@ -759,10 +803,12 @@ def roomSwitchingProcedure():
     global currentRoom
 
     # Get rid of projectiles and animations.
+    # TODO see if you can stop using the currentRoom variable.
     clearBullets()
     currentRoom.temporaryAnimations = []
     currentRoom = proRoom()
     pro.bullets = []
+    currentRoom.damageMarkers = []
 
     # Give some invincibility.
     pro.invincibility = 200
@@ -948,6 +994,7 @@ def respawn():
 
     play('Crashed.mp3')
 
+# TODO Figure out why the following line is there.
 pro.destroyFoes()
 while True:
     while pro.hp > -float('0'):

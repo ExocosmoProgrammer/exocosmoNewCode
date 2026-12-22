@@ -4,20 +4,42 @@ from definitions import draw
 
 
 class damagingTrap:
-    def __init__(self, sprite, damage, centerx, centery, animation=None, elementalDamages={}):
-        self.sprite = sprite
-        self.damage = damage
+    def __init__(self, name, centerx, centery):
+        self.name = name
+
+        # These attributes may be updated in the match block.
+        self.damage = 0
+        self.elementalDamages = {}
+        self.animation = None
+
+        match name:
+            case 'smallShipFire':
+                self.sprite = 'fireTrap2.png'
+                self.elementalDamages['fire'] = 31
+
+            case 'largeShipFire':
+                self.sprite = 'aFire.png'
+                self.elementalDamages['fire'] = 31
+
+            case 'desertCaveLumisTentacle':
+                self.sprite = 'desertCaveTentacle1.png'
+                self.damage = 15
+                self.elementalDamages['lumis'] = 30
+                self.animation = [f'desertCaveTentacle{i}.png' for i in range(1, 5) for j in range(30)]
+
+            case 'deadlyGauntletFire':
+                self.sprite = 'aFire.png'
+                self.elementalDamages['fire'] = 1000
+
         self.place = IMAGES[self.sprite].get_rect(center=(centerx, centery))
         self.hitbox = rect(self.place)
-        self.elementalDamages = elementalDamages.copy()
-        # self.drawingMethod will be called to draw self and to update self's sprite if self is animated.
 
-        if animation is None:
+        # self.drawingMethod will be called to draw self and to update self's sprite if self is animated.
+        if self.animation is None:
             self.drawingMethod = self.draw
 
         else:
             self.drawingMethod = self.drawAsAnimatedDamagingTrap
-            self.animation = animation
             self.animationFrame = 0
 
     def progressAnimation(self):

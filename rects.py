@@ -1,6 +1,6 @@
 import copy
 
-from definitions import rotate, lesser, greater, checkLineCollision
+from definitions import rotate, lesser, greater, checkLineCollision, pointDistance
 from lines import line
 from variables import display
 import pygame
@@ -103,6 +103,17 @@ class rect:
         self.updatePoints()
         rectangle.updatePoints()
 
+        # Before doing other stuff, I immediately return false if the rects are too far apart to possibly collide.
+        # This should hopefully make collision checks more efficient.
+        # TODO This part is new. If it messes up collision somehow, then remove this part.
+        # These two points should be opposite.
+        selfDiagLen = pointDistance(self.points[0], self.points[2])
+        otherDiagLen = pointDistance(rectangle.points[0], rectangle.points[2])
+
+        if pointDistance(self.center, rectangle.center) > selfDiagLen + otherDiagLen:
+            return False
+
+        # Continue checking collision.
         if self.points[0][0] == self.points[1][0] or self.points[0][1] == self.points[1][1]:
             selfDiagonal = 0
 

@@ -1,4 +1,5 @@
 import copy
+import random
 import time
 
 from variables import IMAGES, GAMESPEED, MOVESPEED, width, height, display, diagonal
@@ -24,7 +25,8 @@ class bullet:
                  stun=0, rotationByDuration=None, hitboxOnProjectilePerAnimationFrame=None, target=None,
                  damageSpacing=0, elementalDamages={}, bulletCollisionEffect=('False', 'pass'),
                  damagingTrapCollisionEffect=('False', 'pass'), collisionCheckSpacing=1,
-                 collisionCheckRemainder=0, followsProWhenDelayed=False, **extra):
+                 collisionCheckRemainder=None, followsProWhenDelayed=False, explodesOnFireContact=False,
+                 explosionDamageOnFireContact=0, **extra):
         self.hr = hr
         self.vr = vr
         self.damage = damage
@@ -45,7 +47,11 @@ class bullet:
         # performance. This also lets burdensome groups of projectiles minimize performance issues by
         # not all checking collision on the same frame by varying the collisionCheckRemainder.
         self.collisionCheckSpacing = collisionCheckSpacing
-        self.collisionCheckRemainder = collisionCheckRemainder
+
+        # The idea is that randomizing what frames projectiles check collision on should help avoid making Python do
+        # too much work on one frame.
+        self.collisionCheckRemainder = random.randint(0, collisionCheckSpacing - 1) if \
+            collisionCheckRemainder is None else collisionCheckRemainder
 
         # damageSpacing determines the frequency at which projectile can inflict damage.
         # damageCooldowns tracks the cooldown for dealing damage to each enemy.
@@ -134,7 +140,6 @@ class bullet:
             except ZeroDivisionError:
                 self.rotation = 0
 
-
         place = IMAGES[self.sprite].get_rect(center=[x, y])
         self.place = pygame.transform.rotate(IMAGES[sprite], self.rotation).get_rect(center=[x, y])
 
@@ -172,6 +177,10 @@ class bullet:
 
         # I think that it is best to copy elementalDamages to avoid changing the default argument.
         self.elementalDamages = elementalDamages.copy()
+
+        # I want to stop using exec to get projectiles to explode on contact with fire.
+        self.explodesOnFireContact = explodesOnFireContact
+        self.explosionDamageOnFireContact = explosionDamageOnFireContact
 
         # Give other attributes based on the kwargs given.
         for stat in list(extra.keys()):

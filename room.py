@@ -64,8 +64,8 @@ class room:
         self.playerXRangeToGoLeft = [0, height]
         self.playerXRangeToGoRight = [0, height]
 
-        # Each key in specialRects should be a rect object. Each value in specialRects should be a string. For each
-        # key, if the player collides with the key, then the corresponding value should be executed.
+        # Each key in specialRects should be a rect object. Each value in specialRects should be a function. For each
+        # key, if the player collides with the key, then the corresponding value should be called.
         self.specialRects = {}
 
         match biome:
@@ -290,9 +290,9 @@ class room:
                 for i in range(random.choice([0, 0, 0, 1, 1, 2])):
                     availableTraps = randomDamagingTrapsPerBiome[(self.biome, self.coordinate[2])]
                     trapUsed = random.choice(availableTraps)
-                    coord = (0, 0)
-                    coord = self.getLocationInCell(IMAGES[eval(trapUsed).sprite].get_rect())
-                    self.damagingTraps.append(eval(trapUsed))
+                    coord = self.getLocationInCell(IMAGES[damagingTrap(trapUsed, 0,
+                                                                       0).sprite].get_rect())
+                    self.damagingTraps.append(damagingTrap(trapUsed, coord[0], coord[1]))
 
             except KeyError:
                 pass

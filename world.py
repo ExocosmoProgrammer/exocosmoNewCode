@@ -6,7 +6,7 @@ import pygame
 from room import room
 from plainSprites import plainSprite
 from variables import height, width, yBoundaryShip
-from foe import foe
+from foe import foe, f4Foe, f5Foe, f8Foe, f9Foe
 from droppedItem import droppedItem
 from item import item
 from damagingTrap import damagingTrap
@@ -25,6 +25,7 @@ class world:
                                        background='topDesertCaveEntranceBackground.bmp', locks=False, foes=[], isSafe=1,
                                        difficulty=-2)}
         self.unavailableCoords = [(0, 5, -1), (-1, 6, -1), (1, 6, -1)]
+
         shipRooms = [room([0, 0, 10], 'ship'),
 
                      room([1, 0, 10], 'ship'),
@@ -33,31 +34,25 @@ class world:
                          droppedItem(width / 2, height / 2, 'pistolInInventory.png',
                                      item('nanotechRevolver', 'pistolInInventory.png',
                                           description='Fires a nanotech bullet', stackSize=1))
-                     ], damagingTraps=[damagingTrap('fireTrap2.png', 10, width / 20
-                                                    * (1 + 2 * i), height * (2 / 3 - i * 13 / 900),
-                                                    elementalDamages={'fire': 21}) for
+                     ], damagingTraps=[damagingTrap('smallShipFire', width / 20
+                                                    * (1 + 2 * i), height * (2 / 3 - i * 13 / 900)) for \
                                        i in range(10)]),
 
                      room([0, -1, 10], 'ship', foes=[
                          foe('shipMiniboss', width / 2, height / 2, [0, -1, 10])],
-                          damagingTraps=[damagingTrap('aFire.png', 10, width * i / 31,
-                                                      height * 856 / 900,
-                                                      elementalDamages={'fire': 21}) for i in range(32)] + [
-                                            damagingTrap('aFire.png', 10, width * 31 / 1600,
-                                                         (height - yBoundaryShip) * i / 14 + yBoundaryShip,
-                                                         elementalDamages={'fire': 21}) for i in
+                          damagingTraps=[damagingTrap('largeShipFire', width * i / 31,
+                                                      height * 856 / 900) for i in range(32)] + [
+                                            damagingTrap('largeShipFire', width * 31 / 1600,
+                                                         (height - yBoundaryShip) * i / 14 + yBoundaryShip) for i in
                                             range(1, 14)
-                                        ] + [damagingTrap('aFire.png', 10, width * 1569 / 1600,
-                                                          (height - yBoundaryShip) * i / 14 + yBoundaryShip,
-                                                          elementalDamages={'fire': 21}) for i in
+                                        ] + [damagingTrap('largeShipFire', width * 1569 / 1600,
+                                                          (height - yBoundaryShip) * i / 14 + yBoundaryShip) for i in
                                              range(1, 14)]
-                                        + [damagingTrap('aFire.png', 10, width * i / 31,
-                                                        height * 44 / 900 + yBoundaryShip,
-                                                        elementalDamages={'fire': 21}) for i in range(1, 13)
+                                        + [damagingTrap('largeShipFire', width * i / 31,
+                                                        height * 44 / 900 + yBoundaryShip) for i in range(1, 13)
                                            ] + [
-                                            damagingTrap('aFire.png', 10, width * i / 31,
-                                                         height * 44 / 900 + yBoundaryShip,
-                                                         elementalDamages={'fire': 21}) for i in range(19, 31)
+                                            damagingTrap('largeShipFire', width * i / 31,
+                                                         height * 44 / 900 + yBoundaryShip) for i in range(19, 31)
                                         ], isBossRoom=True),
 
                      room([0, 2, 10], 'ship', foes=[
@@ -79,9 +74,8 @@ class world:
                      room([0, 5, 10], 'ship', foes=[
                          foe('robotBodyguard', width / 2, height / 2, [0, 5, 10]),
                          foe('brokenTurret', width / 2, height / 3, [0, 5, 10]),
-                     ], damagingTraps=[damagingTrap('fireTrap2.png', 10, width / 20
-                                                    * (1 + 2 * i), height * (5 / 8 - i * 13 / 900),
-                                                    elementalDamages={'fire': 21}) for
+                     ], damagingTraps=[damagingTrap('smallShipFire', width / 20
+                                                    * (1 + 2 * i), height * (5 / 8 - i * 13 / 900)) for
                                        i in range(10)],
                           waves=[[foe('flamingRobot', width / 4, height / 2, [0, 5, 10]),
                                   foe('flamingRobot', width * 3 / 4, height / 2, [0, 5, 10], ),
@@ -171,28 +165,25 @@ class world:
                                                elementalDamages={'fire': 30}) for i in range(5)],
                           resetsBulletsOnRespawn=True,
                           foes=[foe('gauntletFly', width / 5, height / 2, [0, 12, 10],
-                                      deathEffect='proRoom().locks = True; rooms.rooms[(-1, 13, 10)].damagingTraps = '
-                                                  'rooms.rooms[(-1, 13, 10)].specialRects = {}; '
-                                                  'displayVars.screenShakeDuration = '
-                                                  'greater(displayVars.screenShakeDuration, 100)',
+                                      deathEffect=f4Foe,
                                       spawnsOnDefeat=[foe('temporaryBrokenTurret', width / 5, height / 2,
                                                           [0, 12, 10], duration=5000,
-                                                          deathEffect='proRoom().locks = False; pro.heal(80)'),
+                                                          deathEffect=f5Foe),
                                                       foe('flamingRobot', width / 10, height / 2,
                                                           [0, 12, 10], spawnDelay=3000, empowered=True,
                                                           hp=float('inf'))])]),
 
                      room([-1, 13, 10], 'gauntlet',
-                          damagingTraps=[damagingTrap('aFire.png', 20000, width * i / 40,
+                          damagingTraps=[damagingTrap('deadlyGauntletFire', width * i / 40,
                                                       height * j / 30) for i in range(1, 40) for j in range(1, 25)],
-                          specialRects={rect(pygame.Rect(0, 0, width, height * 3 / 4)): 'pro.hp = 0'}),
+                          specialRects={rect(pygame.Rect(0, 0, width, height * 3 / 4)): self.f1World}),
 
                      room([-2, 12, 10], 'gauntlet',
                           foes=random.choices([foe('desertCaveSpittingGrub',
                                                    width * i / 40, height * j / 30, [-2, 12, 10],
                                                    hp=float('inf')) for i in range(1, 30) for j in range(1, 30)],
                                               k=300),
-                          specialRects={rect(pygame.Rect(0, 0, width * 3 / 4, height)): 'pro.hp = 0'}),
+                          specialRects={rect(pygame.Rect(0, 0, width * 3 / 4, height)): self.f1World}),
 
                      room([-1, 14, 10], 'gauntlet',
                           foes=[foe('brokenTurret', width / 2, height / 2, [-1, 14, 10],
@@ -207,24 +198,7 @@ class world:
                      room([0, 14, 10], 'gauntlet',
                           foes=[foe('gauntletFly', width / 5, height / 2, [0, 14, 10],
                                     locksRoomOnAggression=True,
-                                    deathEffect='rooms.rooms[(-2, 12, 10)].damagingTraps='
-                                                '[damagingTrap("aFire.png",20000,'
-                                                ' width * i / 40, '
-                                                'height * j / 30) for i in range(1, 30) for j in range(1, 30)]; '
-                                                'rooms.rooms[(-2, 12, 10)].destroyFoes(); '
-                                                'rooms.rooms[(-1, 11, 10)].foes +='
-                                                ' [foe("gauntletFly", width / 2, height / 2, [-1, 11, 10], '
-                                                'deathEffect="rooms.rooms[(-2, 12, 10)].damagingTraps=[];'
-                                                'rooms.rooms[(-2, 12, 10)].specialRects = {}; '
-                                                'proRoom().locks=True;'
-                                                'displayVars.screenShakeDuration = '
-                                                'greater(displayVars.screenShakeDuration, 100)   ", '
-                                                'spawnsOnDefeat=[foe("gauntletKamikaze", width / 2, height / 2, '
-                                                '[-1, 11, 10], duration=1000, '
-                                                'deathEffect = "pro.heal(80); '
-                                                'pro.getPotion(); proRoom().locks = False")])]; '
-                                                'displayVars.screenShakeDuration = '
-                                                'greater(displayVars.screenShakeDuration, 100)',
+                                    deathEffect=f8Foe,
                                     spawnsOnDefeat=[foe('gauntletKamikaze', width * i / 16,
                                                         height * 7 / 32,
                                                         [0, 14, 10], hp=float('inf'),
@@ -247,7 +221,7 @@ class world:
                                                         fireDuration=210) for i in range(1, 8)] + \
                                                    [foe('gauntletKamikaze', width / 16, height * 7 / 32,
                                                         [0, 14, 10], hp=float('inf'), duration=200,
-                                                        deathEffect='pro.heal(80); proRoom().locks = False',
+                                                        deathEffect=f5Foe,
                                                         spawnDelay=4600, fireDuration=210)])]),
 
                      room([-3, 12, 10], 'gauntlet', usuallyLocks=True,
@@ -257,45 +231,30 @@ class world:
 
                      room([-4, 12, 10], 'gauntlet', locks=True, usuallyLocks=True,
                           foes=[foe('gauntletFly', width / 2, height / 2, [-4, 12, 10],
-                                    deathEffect='rooms.rooms[(1, 0, 10)].teleporters.append('
-                                                'teleporter(width / 32, height * 7 / 32, '
-                                                '"shelterEntrance.png", [-4, 12, 10], '
-                                                'destinationXandY=[width / 2, height / 2])); '
-                                                'proRoom().foesUponRespawn = [];'
-                                                'displayVars.screenShakeDuration = '
-                                                'greater(displayVars.screenShakeDuration, 100)')]),
+                                    deathEffect=f9Foe)]),
 
                      room([-4, 11, 10], 'gauntlet', locks=True, usuallyLocks=True, constantDamage=0,
                           background='arenaForWatchdogAndHellhound.bmp',
-                          specialRects={rect(pygame.Rect(width / 4, 0, 1, height)):
-                                        'proRoom().foes[0].spawnDelay = 0; runGame(); '
-                                        'proRoom().foes[1].spawnDelay = 0; '
-                                        'proRoom().foes[1].delaySprite = proRoom().foes[0].delaySprite = '
-                                        '"hellhoundFootstep.png"; proRoom().specialRects = {}'},
+                          specialRects={rect(pygame.Rect(width / 4, 0, 1, height)): self.f2World},
                      foes=[
                          foe('tougherShipMiniboss', width / 11, height / 2,
                              [-4, 11, 10], spawnDelay=float('inf'),
                              delaySprite='watchdogIdle1.png',
                              dependentFoes=[foe('hellhound', width / 2, height / 4, [-4, 11, 10],
                                                 spawnDelay=float('inf'), delaySprite = 'invisiblePixels.png')])],
-                          damagingTraps=[damagingTrap('aFire.png', 10, width * i / 31,
-                                                      height * 856 / 900,
-                                                      elementalDamages={'fire': 21}) for i in range(32)] + [
-                                            damagingTrap('aFire.png', 10, width * 31 / 1600,
-                                                         (height - yBoundaryShip) * i / 14 + yBoundaryShip,
-                                                         elementalDamages={'fire': 21}) for i in
+                          damagingTraps=[damagingTrap('largeShipFire', width * i / 31,
+                                                      height * 856 / 900) for i in range(32)] + [
+                                            damagingTrap('largeShipFire', width * 31 / 1600,
+                                                         (height - yBoundaryShip) * i / 14 + yBoundaryShip) for i in
                                             range(1, 14)
-                                        ] + [damagingTrap('aFire.png', 10, width * 1569 / 1600,
-                                                          (height - yBoundaryShip) * i / 14 + yBoundaryShip,
-                                                          elementalDamages={'fire': 21}) for i in
+                                        ] + [damagingTrap('largeShipFire', width * 1569 / 1600,
+                                                          (height - yBoundaryShip) * i / 14 + yBoundaryShip) for i in
                                              range(1, 14)]
-                                        + [damagingTrap('aFire.png', 10, width * i / 31,
-                                                        height * 44 / 900 + yBoundaryShip,
-                                                        elementalDamages={'fire': 21}) for i in range(1, 13)
+                                        + [damagingTrap('largeShipFire', width * i / 31,
+                                                        height * 44 / 900 + yBoundaryShip) for i in range(1, 13)
                                            ] + [
-                                            damagingTrap('aFire.png', 10, width * i / 31,
-                                                         height * 44 / 900 + yBoundaryShip,
-                                                         elementalDamages={'fire': 21}) for i in range(19, 31)
+                                            damagingTrap('largeShipFire', width * i / 31,
+                                                         height * 44 / 900 + yBoundaryShip) for i in range(19, 31)
                                         ], isBossRoom=True)
                      ]
 
@@ -304,6 +263,18 @@ class world:
 
         for stat in list(extra.keys()):
             exec(f'self.{stat} = extra[stat]')
+
+    def f1World(self, pro, *args, **kwargs):
+        """I use this for the specialRects attribute of some rooms because lambdas are dumb and won't allow
+        me to do this."""
+        pro.hp = 0
+
+    def f2World(self, pro, *args, **kwargs):
+        self.rooms[tuple(pro.room)].foes[0].spawnDelay = 0
+        self.rooms[tuple(pro.room)].foes[1].spawnDelay = 0
+        self.rooms[tuple(pro.room)].foes[0].delaySprite = \
+            self.rooms[tuple(pro.room)].foes[0].delaySprite = 'hellhoundFootstep.png'
+        self.rooms[tuple(pro.room)].specialRects = {}
 
     def checkAdjacentEmptySpaces(self, coord):
         adjSpaces = [(coord[0], coord[1] + 1, coord[2]), (coord[0], coord[1] - 1, coord[2]),
@@ -485,7 +456,8 @@ class world:
         self.rooms[ledgeDestinationCoord] = room(ledgeDestinationCoord, 'desert', locks=False)
         self.desertCaveDepthThreeEntranceCoord = ledgeDestinationCoord
 
-    def areThereEnoughRoomsConnectedToTheInitialRoom(self, initialRoom, qty):
+    def areThereEnoughRoomsConnectedToTheInitialRoomOld(self, initialRoom, qty):
+        # TODO Remove this once you are sure that the new function works right.
         experimentalWorld = copy.deepcopy(self)
         roomsAdded = 0
         potentialCoords = experimentalWorld.checkAdjacentEmptySpaces(initialRoom.coordinate)
@@ -501,6 +473,42 @@ class world:
             experimentalWorld.rooms[roomAdded] = room(roomAdded, 'ship')
             potentialCoords.remove(roomAdded)
             potentialCoords += experimentalWorld.checkAdjacentEmptySpaces(roomAdded)
+            roomsAdded += 1
+
+    def areThereEnoughRoomsConnectedToTheInitialRoom(self, initialRoom, qty):
+        """Check if at least qty rooms could be added next to initialRoom."""
+
+        # Get a list of coordinates where you could add a room.
+        potentialCoords = self.checkAdjacentEmptySpaces(initialRoom.coordinate)
+
+        # allCoords will track all room coordinates as rooms are added.
+        allCoords = list(self.rooms.keys())
+        roomsAdded = 0
+
+        # Keep adding rooms. Return True or False as appropriate.
+        while True:
+            # If enough rooms have been added, then return True.
+            if roomsAdded >= qty:
+                return True
+
+            # If not enough rooms have been added and no more can be, then return False.
+            if not potentialCoords:
+                return False
+
+            # Add a room, keeping track of the potential next rooms and the number of rooms added.
+            roomAdded = random.choice(potentialCoords)
+            allCoords.append(roomAdded)
+            potentialCoords.remove(roomAdded)
+
+            # Determine the available adjacent coordinates.
+            for coord in [(roomAdded[0] + 1, roomAdded[1], roomAdded[2]),
+                          (roomAdded[0] - 1, roomAdded[1], roomAdded[2]),
+                          (roomAdded[0], roomAdded[1] + 1, roomAdded[2]),
+                          (roomAdded[0], roomAdded[1] - 1, roomAdded[2])]:
+                if coord not in allCoords and coord not in self.unavailableCoords:
+                    potentialCoords.append(coord)
+
+            # Keep track of the number of rooms added.
             roomsAdded += 1
 
     def whereCanSquareOfRoomsFitInEmptyArea(self, length, biome):

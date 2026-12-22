@@ -13,12 +13,87 @@ from rects import rect
 from droppedItem import droppedItem
 from item import item
 from debuff import debuff
+from boringFunctions import skip
+from damagingTrap import damagingTrap
+from teleporter import teleporter
 
 watchdogLaserAnim = [f'watchdogLaser{i + 1}.png' for j in range(2) for i in range(4)]
 watchdogFirePillarAnim = [f'watchdogFirePillar{i + 1}.png' for i in range(7) for h in range(36)]
 hellhoundTeleportAnimation = ['hellhoundTeleport1.png'] * 8 + \
                              [f'hellhoundTeleport{i}.png' for i in range(1, 12) for j in range(22)]
 watchdogTeleportAnimation = [f'watchdogTeleport{i}.png' for i in range(1, 13) for j in range(21)]
+
+
+# These f{number}{File} functions are basic functions with small uses. Ex. this function will be an enemy's death
+# effect. Please do not remove unused parameters, as each foe's death effect will be given the same arguments.
+# Ex. displayVars will always be passed as the second argument, so we cannot remove the pro parameter from
+# self.f1Foe.
+# Using normal functions instead of methods lets me give an enemy its death effect when initializing the enemy.
+def f1Foe(enemy, pro, displayVars, *args, **kwargs):
+    displayVars.screenShakeDuration = max(displayVars.screenShakeDuration, 100)
+
+def f2Foe(enemy, pro, *args, **kwargs):
+    pro.destroyFoes()
+
+def f3Foe(enemy, pro, displayVars, enemyBullets, *args, **kwargs):
+    bulletQty = random.randint(3, 5)
+    enemyBullets += [bullet(2 * math.cos(2 * i * math.pi / bulletQty), 2 * math.sin(2 * i * math.pi / bulletQty),
+                            10, 'basicContainerProjectile.png', enemy.x, enemy.y,
+                            elementalDamages={'lumis': 40}) for i in range(bulletQty)]
+    enemy.fireInFloweryPattern1(10, 'basicContainerProjectile.png', 0.012, 600,
+                               elementalDamages={'lumis': 40})
+    # enemyBullets += self.newBullets
+
+def f4Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    """This is given to a gauntlet fly in the world file."""
+
+    rooms.rooms[tuple(pro.room)].locks = True
+    rooms.rooms[(-1, 13, 10)].damagingTraps = []
+    rooms.rooms[(-1, 13, 10)].specialRects = {}
+    displayVars.screenShakeDuration = max(displayVars.screenShakeDuration, 100)
+
+
+def f5Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    """This is given to a turret in the gauntlet."""
+
+    rooms.rooms[tuple(pro.room)].locks = False
+    pro.heal(80)
+
+
+def f6Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    rooms.rooms[(-2, 12, 10)].damagingTraps = []
+    rooms.rooms[(-2, 12, 10)].specialRects = {}
+    rooms.rooms[tuple(pro.room)].locks = True
+    displayVars.screenShakeDuration = max(displayVars.screenShakeDuration, 100)
+
+
+def f7Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    pro.heal(80)
+    pro.getPotion()
+    rooms.rooms[tuple(pro.room)].locks = False
+
+
+def f8Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    rooms.rooms[(-2, 12, 10)].damagingTraps = \
+        [damagingTrap('deadlyGauntletFire', width * i / 40,
+                      height * j / 30) for i in range(1, 30) for j in range(1, 30)];
+    rooms.rooms[(-2, 12, 10)].destroyFoes();
+    rooms.rooms[(-1, 11, 10)].foes += \
+    [foe("gauntletFly", width / 2, height / 2, [-1, 11, 10],
+    deathEffect=f6Foe,
+    spawnsOnDefeat=[foe('gauntletKamikaze', width / 2, height / 2,
+    [-1, 11, 10], duration=1000,
+    deathEffect=f7Foe)])]
+    displayVars.screenShakeDuration = max(displayVars.screenShakeDuration, 100)
+
+
+def f9Foe(enemy, pro, displayVars, enemyBullets, rooms, *args, **kwargs):
+    rooms.rooms[(1, 0, 10)].teleporters.append(
+    teleporter(width / 32, height * 7 / 32,
+    'shelterEntrance.png', [-4, 12, 10],
+    destinationXandY=[width / 2, height / 2]))
+    rooms.rooms[tuple(pro.room)].foesUponRespawn = []
+    displayVars.screenShakeDuration = greater(displayVars.screenShakeDuration, 100)
 
 
 class foe:
@@ -68,9 +143,7 @@ class foe:
         # If self has a temporary revival, then self.duration should be able to get reduced or else self will never
         # die.
         self.temporaryRevivalDuration = None
-
-        # self.deathEffect will be executed when self dies.
-        self.deathEffect = 'pass'
+        self.deathEffect = skip
         
         # A foe that is attacking self may also hurt enemies in self.summons.
         self.summons = []
@@ -87,7 +160,7 @@ class foe:
                    'desertCaveJellyfish': self.actAsDesertCaveJellyfish,
                    'desertCaveSmallFly': self.actAsDesertCaveSmallFly,
                    'desertCaveLargeFly': self.actAsDesertCaveLargeFly, 'desertCaveSpider': self.actAsDesertCaveSpider,
-                   'desertCaveMoth': self.desertCaveMothExperiment, 'desertCaveFlyMiniboss': self.actAsDesertCaveFlyMiniboss,
+                   'desertCaveMoth': self.actAsDesertCaveMoth, 'desertCaveFlyMiniboss': self.actAsDesertCaveFlyMiniboss,
                    'scary': self.actAsScary, 'container': self.actAsContainer,
                    'lumisBlobFromContainer': self.actAsLumisBlobFromContainer,
                    'gauntletMiniboss': self.actAsGauntletMiniboss, 'gauntletKamikaze': self.actAsGauntletKamikaze,
@@ -423,7 +496,7 @@ class foe:
                 pygameRect = pygame.Rect(-widthUsed * 23 / 154, -heightUsed * 13 / 136, heightUsed * 5 / 34,
                                          widthUsed * 2 / 11)
                 self.hitboxOnSelf = rect(pygameRect)
-                self.deathEffect = 'displayVars.screenShakeDuration = greater(displayVars.screenShakeDuration, 100)'
+                self.deathEffect = f1Foe
                 self.deathAnimation = [f'gauntletFlyDeath{i}.png' for i in range(1, 5) for j in range(125)]
 
             case 'gauntletMiniboss':
@@ -432,7 +505,7 @@ class foe:
                 self.elementalDamages = {'fire': 40}
                 self.sprite = 'gauntletMiniboss1.png'
                 self.duration = 10000
-                self.deathEffect = 'pro.destroyFoes()'
+                self.deathEffect = f2Foe
                 self.animation = [f'gauntletMiniboss{i}.png' for i in [1, 2] for j in range(25)]
                 self.deathAnimation = [f'gauntletMinibossDeath{i}.png' for i in range(1, 8) for j in range(150)]
                 self.fireCooldown = 250
@@ -534,13 +607,7 @@ class foe:
                 self.isAggressive = True
                 self.animation = [f'desertCaveFlyMinibossLargeProjectile{i}.png'for i in range(1, 6) for j in range(10)]
                 bulletQty = random.randint(3, 5)
-                self.deathEffect = (f'enemyBullets += [bullet(2 * math.cos(2 * i * math.pi / {bulletQty}), '
-                                    f'2 * math.sin(2 * i * math.pi / {bulletQty}), 10, "basicContainerProjectile.png", '
-                                    'enemy.x, enemy.y, elementalDamages={"lumis": 40}) '
-                                    f'for i in range({bulletQty})]; ')
-                self.deathEffect += ('enemy.fireInFloweryPattern1(10, "basicContainerProjectile.png", 0.012, 600, '
-                                     'elementalDamages={"lumis": 40}); '
-                                    'enemyBullets += enemy.newBullets')
+                self.deathEffect = f3Foe
                 self.duration = random.randint(1000, 2000)
                 self.elementalResistances = {'fire': -1, 'lumis': 0.95}
 
@@ -964,54 +1031,7 @@ class foe:
         self.deltaTSign = 1 if (self.y > height / 2 and self.x < target.x) or \
                                (self.y < height / 2 and self.x > target.x) else -1
 
-    def actAsDesertCaveMoth(self, target, room, *args):
-        """This function should be used by desert cave moths on each turn of theirs."""
-
-        # TODO After uploading code to Github, delete this function and give its name to desertCaveMothExperiment.
-        # Reduce cooldowns.
-        self.fireCooldown -= GAMESPEED
-        self.altFireCooldown -= GAMESPEED
-
-        # Progress self.animation.
-        self.progressAnimation()
-
-        # Once self should move, move self.
-        exec(self.movementCode)
-
-        # Update self.t. self.t will be used to calculate self.x and self.y.
-        self.t += math.pi / 450 * self.deltaTSign * GAMESPEED
-
-        # Make self turn around if it hits an object.
-        for thing in room.environmentObjects:
-            if thing.hitbox.checkCollision(self.hitbox):
-                self.deltaTSign *= -1
-                self.setMovementInSemicircleTowardsTarget(target, width / 20)
-
-                while thing.hitbox.checkCollision(self.hitbox):
-                    self.t += math.pi / 450 * self.deltaTSign * GAMESPEED
-                    exec(self.movementCode)
-                    self.hitbox = copy.deepcopy(self.hitboxOnSelf)
-                    self.hitbox.move(self.x, self.y)
-
-        # If self.fireCooldown <= 0, then fire a cluster of projectiles and set self.fireCooldown.
-        if self.fireCooldown <= 0:
-            self.basicClusterShot(3, 30, target, 4, 'desertCaveMothProjectile1.png',
-                                 5, unusualTargets=[self.unusualTarget],
-                                 animation=[f'desertCaveMothProjectile{i}.png' for i in [1, 2] for j in range(15)],
-                                  elementalDamages={'lumis': 75})
-            self.fireCooldown = random.randint(60, 400)
-
-        # If self.altFireCooldown <= 0, enact the proper procedure.
-        elif self.altFireCooldown <= 0:
-            # Set self.movement code so that self will move in a semicircular motion.
-            self.setMovementInSemicircleTowardsTarget(target, width / 20)
-
-            # Set self.altFireCooldown.
-            self.altFireCooldown = 450
-
-    def desertCaveMothExperiment(self, target, room):
-        """Please, figure out what this function is and why it is here."""
-
+    def actAsDesertCaveMoth(self, target, room):
         # Reduce cooldowns.
         self.fireCooldown -= GAMESPEED
         self.altFireCooldown -= GAMESPEED
