@@ -1,0 +1,26 @@
+Finished
+1. Replace door sprite.
+2. Add elemental damage to foes.
+3. Add elemental damage to enemy projectiles.
+4. Add elemental damage to environmental hazards.
+5. Let bullets check collision with environmental hazards, and let them ignite the lumis flamethrower's alt attack.
+I have now made it so that player projectiles that explode on contact with fire do not use exec or eval to do so.
+
+Unfinished
+6. Make some inventory spots be armor or accessory spots with special sprites. Done
+7. Add lumiswood armor. Done.
+8. Add lumis pendant. I have made it so that having an accessory called "Lumiswood Pendant" gives you reduced healing
+but a temporary damage boost when you heal. Done
+9. Add lumis trees that can be destroyed for wood. Done
+10. Give large flies a chance to drop large fly skulls. Done
+11. Make it possible to destroy lumiswood trees that are not in forests. Done
+12. Tretan wants more advanced tree mechanics where when you destroy a tree, a new, smaller tree will replace
+the destroyed tree eventually and will grow over time. He also wants so that if a room has enough trees, then trees
+will start growing in neighboring rooms.
+13. Reduce uses of exec and eval. They seem like bad practice. This should be a high priority. It's absurd how many
+times the code uses these functions.
+14. Give some items better names. Eg. change the LumisFlamethrower to the moth duster.
+15. Look through TODO comments.
+16. Try to reduce the performance issues due to projectiles fired when healing with the lumiswood pendant. I may have
+made some progress here.
+17. Fix the difficulty five room with the flies and spiders.

@@ -1,4 +1,6 @@
-from definitions import rotate, lesser, greater, checkLineCollision
+import copy
+
+from definitions import rotate, lesser, greater, checkLineCollision, pointDistance
 from lines import line
 from variables import display
 import pygame
@@ -90,17 +92,28 @@ class rect:
 
             self.lines.append(line(slope, constant, boundaries))
 
-    def showCollision(self, rectangle):
+    def showCollision(self, rectangle, length=2):
         for i in self.points:
-            display.fill((255, 255, 255), pygame.Rect(i[0] - 5, i[1] - 5, 10, 10))
+            display.fill((255, 255, 255), pygame.Rect(i[0] - length / 2, i[1] - length / 2, length, length))
 
         for i in rectangle.points:
-            display.fill((100, 100, 100), pygame.Rect(i[0] - 5, i[1] - 5, 10, 10))
+            display.fill((100, 100, 100), pygame.Rect(i[0] - length / 2, i[1] - length / 2, length, length))
 
     def checkCollision(self, rectangle=None):
         self.updatePoints()
         rectangle.updatePoints()
 
+        # Before doing other stuff, I immediately return false if the rects are too far apart to possibly collide.
+        # This should hopefully make collision checks more efficient.
+        # TODO This part is new. If it messes up collision somehow, then remove this part.
+        # These two points should be opposite.
+        selfDiagLen = pointDistance(self.points[0], self.points[2])
+        otherDiagLen = pointDistance(rectangle.points[0], rectangle.points[2])
+
+        if pointDistance(self.center, rectangle.center) > selfDiagLen + otherDiagLen:
+            return False
+
+        # Continue checking collision.
         if self.points[0][0] == self.points[1][0] or self.points[0][1] == self.points[1][1]:
             selfDiagonal = 0
 
@@ -189,3 +202,12 @@ class rect:
                         return 1
 
         return 0
+
+    def copy(self):
+        """Returns a copy of self."""
+
+        result = rect(pygame.Rect(0, 0, 1, 1))
+        result.points = copy.deepcopy(self.points)
+        result.getMajorInfo()
+        result.getLines()
+        return result
